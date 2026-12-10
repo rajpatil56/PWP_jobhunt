@@ -40,13 +40,13 @@ def _cfg(path: str | Path) -> dict:
     p = Path(path)
     if not p.exists():
         raise SystemExit(f"config not found: {p}  (run from the project root)")
-    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return yaml.safe_load(p.read_text(encoding="utf-8-sig")) or {}
 
 
 def _load_profile(cfg: dict, allow_sample: bool) -> dict | None:
     path = Path(cfg.get("profile_file", "profile.json"))
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
 
     sample = ROOT / "profile.example.json"
     if allow_sample and sample.exists():
