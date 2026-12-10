@@ -25,6 +25,33 @@ CONFIG = yaml.safe_load((Path(__file__).resolve().parent.parent / "config.yaml")
                         .read_text(encoding="utf-8"))
 FILTERS = CONFIG["filters"]
 
+# Baseline SDE filter fixture used to exercise the bundled SDE mock postings.
+SDE_FILTERS = {
+    "include_titles": [
+        r"\b(software|backend|back-end|server|platform|infrastructure|infra|systems|distributed|cloud)\b.*\bengineer\b",
+        r"\bengineer\b.*\b(backend|back-end|platform|infrastructure|infra|systems|distributed)\b",
+        r"\bsde\b",
+        r"\bsde\s*-?\s*(i{1,3}|[123])\b",
+        "software development engineer",
+        "software engineer",
+        "site reliability engineer",
+        r"\bsre\b",
+    ],
+    "exclude_titles": [
+        r"\b(staff|principal|distinguished|fellow|architect)\b",
+        r"\bsenior\b",
+        r"\b(director|vp|vice president|head of|chief|cto)\b",
+        r"\b(manager|management)\b",
+        r"\b(intern|internship|apprentice|trainee)\b",
+        r"\b(sales|account executive|marketing|recruit|support|success)\b",
+        r"\b(frontend|front-end|ios|android|mobile|game|designer)\b",
+        r"\b(data scientist|machine learning scientist|research scientist)\b",
+    ],
+    "locations": ["bangalore", "bengaluru", "india"],
+    "allow_remote": True,
+    "max_age_days": 30,
+}
+
 
 # ------------------------------------------------------------- strip_html ---
 
@@ -117,7 +144,7 @@ def test_parsers_take_decoded_json_not_a_response():
     "SDE II",
 ])
 def test_include_titles_match_real_titles(title):
-    inc = FILTERS["include_titles"]
+    inc = SDE_FILTERS["include_titles"]
     assert any(re.search(p, title, re.I) for p in inc), title
 
 
@@ -127,7 +154,7 @@ def test_bare_sde_regex_does_not_match_the_spelled_out_title():
     variant is why both titles survive the filter."""
     assert not re.search(r"\bsde\b", "Software Development Engineer", re.I)
     assert re.search(r"\bsde\b", "SDE II", re.I)
-    inc = FILTERS["include_titles"]
+    inc = SDE_FILTERS["include_titles"]
     assert any(re.search(p, "Software Development Engineer, Core Infra", re.I) for p in inc)
 
 
@@ -139,14 +166,14 @@ def test_bare_sde_regex_does_not_match_the_spelled_out_title():
     "Data Scientist, Growth",                 # wrong discipline
 ])
 def test_junk_titles_are_rejected(title):
-    inc, exc = FILTERS["include_titles"], FILTERS["exclude_titles"]
+    inc, exc = SDE_FILTERS["include_titles"], SDE_FILTERS["exclude_titles"]
     included = any(re.search(p, title, re.I) for p in inc)
     excluded = any(re.search(p, title, re.I) for p in exc)
     assert excluded or not included, f"{title!r} would have survived"
 
 
 def test_full_mock_funnel_keeps_only_the_five_real_matches():
-    kept = prefilter(fetch_all_mock(), FILTERS)
+    kept = prefilter(fetch_all_mock(), SDE_FILTERS)
     titles = sorted(j.title for j in kept)
     assert titles == [
         "Backend Engineer (Go)",
@@ -158,12 +185,12 @@ def test_full_mock_funnel_keeps_only_the_five_real_matches():
 
 
 def test_stale_posting_is_dropped_by_freshness_gate():
-    kept = prefilter(fetch_all_mock(), FILTERS)
+    kept = prefilter(fetch_all_mock(), SDE_FILTERS)
     assert not any("Senior Software Engineer, Platform" == j.title for j in kept)
 
 
 def test_wrong_city_dropped_but_remote_kept():
-    kept = prefilter(fetch_all_mock(), FILTERS)
+    kept = prefilter(fetch_all_mock(), SDE_FILTERS)
     assert not any("San Francisco" in (j.location or "") for j in kept)
     assert any("Remote" in (j.location or "") for j in kept)
 
@@ -176,11 +203,70 @@ def test_allow_remote_is_what_lets_an_out_of_region_remote_role_through():
                  title="Backend Engineer", location="Remote - Global",
                  url="https://example.com", description="Go")
 
-    kept_on = prefilter([remote], dict(FILTERS, allow_remote=True))
-    kept_off = prefilter([remote], dict(FILTERS, allow_remote=False))
+    kept_on = prefilter([remote], dict(SDE_FILTERS, allow_remote=True))
+    kept_off = prefilter([remote], dict(SDE_FILTERS, allow_remote=False))
 
     assert len(kept_on) == 1
     assert kept_off == []
+
+
+@pytest.mark.parametrize("title", [
+    "Data Analyst Intern",
+    "Data Science Intern",
+    "Junior Data Analyst",
+    "Associate Data Scientist",
+    "Machine Learning Intern",
+    "AI/ML Intern",
+    "Python Developer Intern",
+    "Business Intelligence Intern",
+    "Power BI Developer Intern",
+    "Product Data Analyst",
+    "Data Engineering Intern",
+    "SQL Developer Intern",
+    "Applied AI Intern",
+    "Generative AI Intern",
+    "Agentic AI Intern",
+    "Intern - Data Analyst",
+])
+def test_configured_intern_titles_pass_config_filters(title):
+    from jobhunt.fetch import Job
+    job = Job(job_id="lever:x:1", ats="lever", company="X",
+              title=title, location="Pune, India",
+              url="https://example.com", description="Python SQL")
+    assert len(prefilter([job], FILTERS)) == 1
+
+
+@pytest.mark.parametrize("title", [
+    "Senior Data Analyst Intern",
+    "Lead Machine Learning Intern",
+    "Engineering Manager",
+    "Software Engineer",
+    "Frontend Developer Intern",
+    "Sales Intern",
+])
+def test_configured_filters_reject_senior_and_unrelated_roles(title):
+    from jobhunt.fetch import Job
+    job = Job(job_id="lever:x:1", ats="lever", company="X",
+              title=title, location="Bangalore, India",
+              url="https://example.com", description="desc")
+    assert prefilter([job], FILTERS) == []
+
+
+@pytest.mark.parametrize("location,expected", [
+    ("Bangalore, India", 1),
+    ("Bengaluru", 1),
+    ("Hyderabad", 1),
+    ("Mumbai", 1),
+    ("Pune", 1),
+    ("Remote", 1),
+    ("San Francisco, CA", 0),
+])
+def test_configured_locations_and_remote_work(location, expected):
+    from jobhunt.fetch import Job
+    job = Job(job_id="lever:x:1", ats="lever", company="X",
+              title="Data Analyst Intern", location=location,
+              url="https://example.com", description="SQL Python")
+    assert len(prefilter([job], FILTERS)) == expected
 
 
 def test_empty_filters_keep_everything():
