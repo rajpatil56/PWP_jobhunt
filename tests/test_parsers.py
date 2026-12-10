@@ -213,14 +213,19 @@ def test_allow_remote_is_what_lets_an_out_of_region_remote_role_through():
 @pytest.mark.parametrize("title", [
     "Data Analyst Intern",
     "Data Science Intern",
-    "Junior Data Analyst",
-    "Associate Data Scientist",
+    "Junior Data Analyst Intern",
+    "Associate Data Scientist Intern",
     "Machine Learning Intern",
     "AI/ML Intern",
+    "AI Intern",
+    "Data Intern",
+    "Analytics Intern",
+    "GenAI Intern",
+    "Engineering Intern – Gen AI for FP&A Platform",
     "Python Developer Intern",
     "Business Intelligence Intern",
     "Power BI Developer Intern",
-    "Product Data Analyst",
+    "Product Data Analyst Intern",
     "Data Engineering Intern",
     "SQL Developer Intern",
     "Applied AI Intern",
@@ -237,12 +242,16 @@ def test_configured_intern_titles_pass_config_filters(title):
 
 
 @pytest.mark.parametrize("title", [
+    "Associate Data Scientist",
+    "Junior Data Analyst",
+    "Product Data Analyst",
     "Senior Data Analyst Intern",
     "Lead Machine Learning Intern",
     "Engineering Manager",
     "Software Engineer",
     "Frontend Developer Intern",
     "Sales Intern",
+    "HR recruitment - Intern",
 ])
 def test_configured_filters_reject_senior_and_unrelated_roles(title):
     from jobhunt.fetch import Job

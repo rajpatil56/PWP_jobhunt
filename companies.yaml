@@ -23,18 +23,32 @@
 # noise and makes the prefilter counts impossible to reason about.
 
 companies:
-  - {ats: lever, slug: aeratechnology, name: Aera Technology}
-  - {ats: lever, slug: merklescience, name: Merkle Science}
-  - {ats: lever, slug: wayground, name: Wayground}
-  - {ats: lever, slug: drivetrain, name: Drivetrain}
-  - {ats: lever, slug: portcast, name: Portcast}
-  - {ats: lever, slug: dnb, name: Dun & Bradstreet}
-  - {ats: lever, slug: cred, name: CRED}
-  - {ats: lever, slug: paytmpayments, name: Paytm Payments Services}
-  - {ats: greenhouse, slug: capco, name: Capco}
-  - {ats: greenhouse, slug: commvault, name: Commvault}
-  - {ats: greenhouse, slug: gitlab, name: GitLab}
-  - {ats: greenhouse, slug: ivalua, name: Ivalua}
-  - {ats: ashby, slug: signoz, name: SigNoz}
-  - {ats: ashby, slug: sarvam, name: Sarvam AI}
-  - {ats: ashby, slug: certifyos, name: CertifyOS}
+  - {ats: lever,      slug: aeratechnology, name: Aera Technology}
+  - {ats: lever,      slug: merklescience,  name: Merkle Science}
+  - {ats: lever,      slug: drivetrain,     name: Drivetrain}
+  - {ats: lever,      slug: portcast,       name: Portcast}
+  - {ats: lever,      slug: dnb,            name: Dun & Bradstreet}
+  - {ats: lever,      slug: cred,           name: CRED}
+  - {ats: lever,      slug: paytmpayments,  name: Paytm Payments Services}
+  - {ats: lever,      slug: meesho,         name: Meesho}
+  - {ats: lever,      slug: mindtickle,     name: Mindtickle}
+  - {ats: greenhouse, slug: capco,          name: Capco}
+  - {ats: greenhouse, slug: commvault,      name: Commvault}
+  - {ats: greenhouse, slug: gitlab,         name: GitLab}
+  - {ats: greenhouse, slug: ivalua,         name: Ivalua}
+  - {ats: greenhouse, slug: rubrik,         name: Rubrik}
+  - {ats: greenhouse, slug: groww,          name: Groww}
+  - {ats: greenhouse, slug: coinbase,       name: Coinbase}
+  - {ats: greenhouse, slug: zscaler,        name: Zscaler}
+  - {ats: greenhouse, slug: stripe,         name: Stripe}
+  - {ats: greenhouse, slug: databricks,     name: Databricks}
+  - {ats: greenhouse, slug: fivetran,       name: Fivetran}
+  - {ats: greenhouse, slug: celonis,        name: Celonis}
+  - {ats: greenhouse, slug: highradius,     name: HighRadius}
+  - {ats: greenhouse, slug: datadog,        name: Datadog}
+  - {ats: greenhouse, slug: dataiku,        name: Dataiku}
+  - {ats: ashby,      slug: signoz,         name: SigNoz}
+  - {ats: ashby,      slug: sarvam,         name: Sarvam AI}
+  - {ats: ashby,      slug: certifyos,      name: CertifyOS}
+  - {ats: ashby,      slug: composio,       name: Composio}
+  - {ats: ashby,      slug: supabase,       name: Supabase}

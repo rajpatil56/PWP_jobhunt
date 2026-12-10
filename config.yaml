@@ -12,48 +12,24 @@ filters:
   # Engineer" — different words entirely. Use \bsde\b for the acronym and
   # list the spelled-out variants separately, as below.
   include_titles:
-    # 1. Data Analyst Intern
-    - '\bdata\s+analyst\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bdata\s+analyst\b'
-    # 2. Data Science Intern
-    - '\bdata\s+scien(ce|tist)\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bdata\s+scien(ce|tist)\b'
-    # 3. Junior Data Analyst
-    - '\bjunior\s+data\s+analyst\b'
-    # 4. Associate Data Scientist
-    - '\bassociate\s+data\s+scientist\b'
-    # 5. Machine Learning Intern
-    - '\b(machine\s+learning|ml)\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\b(machine\s+learning|ml)\b'
-    # 6. AI/ML Intern
-    - '\bai\s*[/&-]?\s*ml\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bai\s*[/&-]?\s*ml\b'
-    # 7. Python Developer Intern
-    - '\bpython(\s+developer)?\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bpython(\s+developer)?\b'
-    # 8. Business Intelligence Intern
-    - '\b(business\s+intelligence|bi)\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\b(business\s+intelligence|bi)\b'
-    # 9. Power BI Developer Intern
-    - '\bpower\s*bi(\s+developer)?\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bpower\s*bi(\s+developer)?\b'
-    # 10. Product Data Analyst
-    - '\bproduct\s+data\s+analyst\b'
-    # 11. Data Engineering Intern
+    # Strictly intern-only patterns (require "intern" or "internship" in title).
+    # Data & Analytics
+    - '\b(data(\s+analytics?)?|product\s+data|junior\s+data)\s+analyst\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(data(\s+analytics?)?|product\s+data|junior\s+data)\s+analyst\b'
+    - '\b(data|analytics?)\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(data|analytics?)\b'
+    # Data Science & ML & AI (Data Science, ML, AI/ML, Applied AI, GenAI, Agentic AI)
+    - '\b(associate\s+)?data\s+scien(ce|tist)\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(associate\s+)?data\s+scien(ce|tist)\b'
+    - '\b(machine\s+learning|ml|ai\s*[/&-]?\s*ml|applied\s+ai|generative\s+ai|gen\s*ai|agentic\s+ai|llm|ai)\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(machine\s+learning|ml|ai\s*[/&-]?\s*ml|applied\s+ai|generative\s+ai|gen\s*ai|agentic\s+ai|llm|ai)\b'
+    # Python, SQL, BI, Power BI, Data Engineering
+    - '\b(python|sql)(\s+developer)?\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(python|sql)(\s+developer)?\b'
+    - '\b(business\s+intelligence|bi|power\s*bi)(\s+developer)?\b.*\bintern(ship)?\b'
+    - '\bintern(ship)?\b.*\b(business\s+intelligence|bi|power\s*bi)(\s+developer)?\b'
     - '\bdata\s+engineer(ing)?\b.*\bintern(ship)?\b'
     - '\bintern(ship)?\b.*\bdata\s+engineer(ing)?\b'
-    # 12. SQL Developer Intern
-    - '\bsql(\s+developer)?\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bsql(\s+developer)?\b'
-    # 13. Applied AI Intern
-    - '\bapplied\s+ai\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bapplied\s+ai\b'
-    # 14. Generative AI Intern
-    - '\b(generative\s+ai|gen\s*ai)\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\b(generative\s+ai|gen\s*ai)\b'
-    # 15. Agentic AI Intern
-    - '\bagentic\s+ai\b.*\bintern(ship)?\b'
-    - '\bintern(ship)?\b.*\bagentic\s+ai\b'
 
   # Anything matching these is dropped even if an include matched.
   exclude_titles:
@@ -62,7 +38,7 @@ filters:
     - '\b(director|vp|vice president|head of|chief|cto)\b'
     - '\b(manager|management)\b'
     - '\b(ii|iii|iv|v)\b'
-    - '\b(sales|account executive|marketing|recruit|support|success)\b'
+    - '\b(sales|account executive|marketing|recruit|hr|human resources|talent|legal|compliance|accounting|support|success)\b'
     - '\b(frontend|front-end|ios|android|mobile|game|designer)\b'
     - '\bresearch scientist\b'
 
@@ -81,7 +57,7 @@ filters:
 
   # Drop postings older than this. Set to null to disable.
   # Boards often re-stamp `updated_at`, so this is a soft signal, not a promise.
-  max_age_days: 30
+  max_age_days: 90
 
 # --- LLM stages -------------------------------------------------------------
 screen_batch_size: 8      # jobs per screening call. Higher = cheaper, sloppier.
