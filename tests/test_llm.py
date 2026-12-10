@@ -352,3 +352,78 @@ def test_both_stages_ask_for_json_mode_and_leave_room_for_thinking():
 def test_providers_without_document_support_say_so():
     with pytest.raises(providers.UnsupportedDocument):
         providers.GroqProvider().complete_document("m", "prompt", b"%PDF", 100)
+
+
+def test_gemini_uses_header_auth_and_falls_back_on_404(clean_env, monkeypatch):
+    clean_env.setenv("GEMINI_API_KEY", "AQ.test-key")
+    calls = []
+
+    class Resp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = json.dumps(payload)
+
+        def json(self):
+            return self._payload
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append(("POST", url, headers))
+        if "gemini-stale-flash" in url:
+            return Resp(404, {"error": {"message": "not found"}})
+        return Resp(200, {"candidates": [{"finishReason": "STOP",
+                                           "content": {"parts": [{"text": "ok"}]}}]})
+
+    def fake_get(url, headers=None, timeout=None):
+        calls.append(("GET", url, headers))
+        return Resp(200, {"models": [
+            {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+        ]})
+
+    monkeypatch.setattr(providers.requests, "post", fake_post)
+    monkeypatch.setattr(providers.requests, "get", fake_get)
+
+    out = providers.GeminiProvider().complete("gemini-stale-flash-lite", "sys", "usr", 100)
+    assert out == "ok"
+    assert calls[0][2] == {"x-goog-api-key": "AQ.test-key"}
+    assert calls[1][0] == "GET"
+    assert "gemini-3.5-flash-lite:generateContent" in calls[2][1]
+
+
+def test_mailer_strips_spaces_for_gmail_app_password(monkeypatch):
+    from jobhunt import mailer
+
+    logged = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=None):
+            logged["host"] = host
+            logged["port"] = port
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def starttls(self):
+            pass
+
+        def login(self, user, password):
+            logged["user"] = user
+            logged["password"] = password
+
+        def send_message(self, msg):
+            logged["to"] = msg["To"]
+
+    monkeypatch.setenv("SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    monkeypatch.setenv("SMTP_USER", "user@gmail.com")
+    monkeypatch.setenv("SMTP_PASS", "abcd efgh ijkl mnop")
+    monkeypatch.setenv("MAIL_TO", "user@gmail.com")
+    monkeypatch.setattr(mailer.smtplib, "SMTP", FakeSMTP)
+
+    mailer.send("Subject", "<p>Hi</p>")
+    assert logged["password"] == "abcdefghijklmnop"
+    assert logged["to"] == "user@gmail.com"

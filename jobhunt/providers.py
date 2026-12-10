@@ -124,13 +124,46 @@ class GeminiProvider(Provider):
     required_env = "GEMINI_API_KEY"
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
+    def _list_flash_models(self, api_key: str) -> list[str]:
+        """Discover active generateContent Flash models for this key."""
+        r = requests.get(
+            self.BASE,
+            headers={"x-goog-api-key": api_key},
+            timeout=TIMEOUT,
+        )
+        if r.status_code != 200:
+            return []
+        models = []
+        for m in r.json().get("models") or []:
+            if "generateContent" in (m.get("supportedGenerationMethods") or []):
+                name = (m.get("name") or "").removeprefix("models/")
+                if "flash" in name.lower():
+                    models.append(name)
+        return models
+
     def _post(self, model: str, body: dict) -> str:
+        api_key = self._env("GEMINI_API_KEY")
+        headers = {"x-goog-api-key": api_key}
         r = requests.post(
             f"{self.BASE}/{model}:generateContent",
-            params={"key": self._env("GEMINI_API_KEY")},
+            headers=headers,
             json=body,
             timeout=TIMEOUT,
         )
+        if r.status_code == 404:
+            available = self._list_flash_models(api_key)
+            prefer_lite = "lite" in model.lower()
+            fallback = next(
+                (m for m in available if prefer_lite and "lite" in m.lower()),
+                next((m for m in available if m != model), None),
+            )
+            if fallback:
+                r = requests.post(
+                    f"{self.BASE}/{fallback}:generateContent",
+                    headers=headers,
+                    json=body,
+                    timeout=TIMEOUT,
+                )
         if r.status_code != 200:
             raise LLMError(f"gemini HTTP {r.status_code}: {r.text[:300]}")
         try:
@@ -257,7 +290,7 @@ PROVIDERS = {
 # after setting nothing but a key.
 DEFAULT_MODELS = {
     "anthropic": {"screen": "claude-haiku-4-5-20251001", "draft": "claude-sonnet-5"},
-    "gemini": {"screen": "gemini-2.0-flash", "draft": "gemini-2.0-flash"},
+    "gemini": {"screen": "gemini-3.5-flash-lite", "draft": "gemini-3.8-flash"},
     "groq": {"screen": "llama-3.3-70b-versatile", "draft": "llama-3.3-70b-versatile"},
     "openai-compatible": {"screen": "gpt-4o-mini", "draft": "gpt-4o"},
     "ollama": {"screen": "llama3.1", "draft": "llama3.1"},

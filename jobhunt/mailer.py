@@ -9,9 +9,11 @@ from email.message import EmailMessage
 def send(subject: str, html_body: str) -> None:
     host = os.getenv("SMTP_HOST") or "smtp.gmail.com"
     port = int(os.getenv("SMTP_PORT") or "587")
-    user = os.environ["SMTP_USER"]
-    password = os.environ["SMTP_PASS"]
-    to_addr = os.getenv("MAIL_TO") or user
+    user = os.environ["SMTP_USER"].strip()
+    password = os.environ["SMTP_PASS"].strip()
+    if "gmail.com" in host.lower():
+        password = password.replace(" ", "")
+    to_addr = (os.getenv("MAIL_TO") or user).strip()
 
     msg = EmailMessage()
     msg["Subject"] = subject
