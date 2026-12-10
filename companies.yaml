@@ -47,6 +47,8 @@ companies:
   - {ats: greenhouse, slug: highradius,     name: HighRadius}
   - {ats: greenhouse, slug: datadog,        name: Datadog}
   - {ats: greenhouse, slug: dataiku,        name: Dataiku}
+  - {ats: greenhouse, slug: enterpret,      name: Enterpret}
+  - {ats: greenhouse, slug: sigmoid,        name: Sigmoid}
   - {ats: ashby,      slug: signoz,         name: SigNoz}
   - {ats: ashby,      slug: sarvam,         name: Sarvam AI}
   - {ats: ashby,      slug: certifyos,      name: CertifyOS}
