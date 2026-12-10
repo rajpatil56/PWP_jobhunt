@@ -50,36 +50,63 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Load bundled secrets (optional secrets1)
+        env:
+          SECRETS_BUNDLE: ${{ secrets.secrets1 }}
+        run: |
+          python - <<'PY'
+          import os
+          bundle = os.environ.get("SECRETS_BUNDLE") or ""
+          if not bundle.strip():
+              raise SystemExit(0)
+          env_path = os.environ["GITHUB_ENV"]
+          with open(env_path, "a", encoding="utf-8") as out:
+              for raw in bundle.splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#") or "=" not in line:
+                      continue
+                  k, v = line.split("=", 1)
+                  k = k.strip()
+                  v = v.strip()
+                  if not k or not v:
+                      continue
+                  print(f"::add-mask::{v}")
+                  out.write(f"{k}<<__JH_EOF__\n{v}\n__JH_EOF__\n")
+          PY
+
       - name: Write profile.json
         # profile.json is gitignored (it is derived from your resume), so CI
-        # gets it from a secret. Create it locally with
-        #   python -m jobhunt profile --resume resume.pdf
-        # then paste the file contents into the PROFILE_JSON repo secret.
+        # gets it from the PROFILE_JSON secret (or from secrets1).
         env:
-          PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
+          PROFILE_JSON_SECRET: ${{ secrets.PROFILE_JSON }}
         run: |
-          if [ -z "$PROFILE_JSON" ]; then
-            echo "::error::PROFILE_JSON secret is empty — see the README"
-            exit 1
-          fi
-          printf '%s' "$PROFILE_JSON" > profile.json
-          python -c "import json;json.load(open('profile.json'));print('profile.json parsed OK')"
+          python - <<'PY'
+          import json, os, sys
+          raw = (os.environ.get("PROFILE_JSON_SECRET") or os.environ.get("PROFILE_JSON") or "").strip()
+          if not raw:
+              print("::error::PROFILE_JSON secret is empty — add PROFILE_JSON secret or include PROFILE_JSON=... in secrets1")
+              sys.exit(1)
+          json.loads(raw)
+          with open("profile.json", "w", encoding="utf-8") as f:
+              f.write(raw)
+          print("profile.json parsed OK")
+          PY
 
       - name: Run the pipeline
         env:
-          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
-          SCREEN_PROVIDER: ${{ vars.SCREEN_PROVIDER }}
-          DRAFT_PROVIDER: ${{ vars.DRAFT_PROVIDER }}
-          SCREEN_MODEL: ${{ vars.SCREEN_MODEL }}
-          DRAFT_MODEL: ${{ vars.DRAFT_MODEL }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || env.LLM_PROVIDER || 'gemini' }}
+          SCREEN_PROVIDER: ${{ vars.SCREEN_PROVIDER || env.SCREEN_PROVIDER }}
+          DRAFT_PROVIDER: ${{ vars.DRAFT_PROVIDER || env.DRAFT_PROVIDER }}
+          SCREEN_MODEL: ${{ vars.SCREEN_MODEL || env.SCREEN_MODEL }}
+          DRAFT_MODEL: ${{ vars.DRAFT_MODEL || env.DRAFT_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || env.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || env.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || env.GROQ_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || env.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || env.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || env.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS || env.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO || env.MAIL_TO }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m jobhunt run
