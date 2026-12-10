@@ -18,11 +18,12 @@ filters:
     - '\bintern(ship)?\b.*\b(data(\s+analytics?)?|product\s+data|junior\s+data)\s+analyst\b'
     - '\b(data|analytics?)\b.*\bintern(ship)?\b'
     - '\bintern(ship)?\b.*\b(data|analytics?)\b'
-    # Data Science & ML & AI (Data Science, ML, AI/ML, Applied AI, GenAI, Agentic AI)
+    # Data Science & ML & AI (Data Science, ML, AI/ML, Applied AI, GenAI, Agentic AI, AI Research)
     - '\b(associate\s+)?data\s+scien(ce|tist)\b.*\bintern(ship)?\b'
     - '\bintern(ship)?\b.*\b(associate\s+)?data\s+scien(ce|tist)\b'
     - '\b(machine\s+learning|ml|ai\s*[/&-]?\s*ml|applied\s+ai|generative\s+ai|gen\s*ai|agentic\s+ai|llm|ai)\b.*\bintern(ship)?\b'
     - '\bintern(ship)?\b.*\b(machine\s+learning|ml|ai\s*[/&-]?\s*ml|applied\s+ai|generative\s+ai|gen\s*ai|agentic\s+ai|llm|ai)\b'
+    - '\bresearch\s+(engineering\s+)?intern(ship)?\b'
     # Python, SQL, BI, Power BI, Data Engineering
     - '\b(python|sql)(\s+developer)?\b.*\bintern(ship)?\b'
     - '\bintern(ship)?\b.*\b(python|sql)(\s+developer)?\b'
@@ -64,7 +65,7 @@ screen_batch_size: 8      # jobs per screening call. Higher = cheaper, sloppier.
 screen_jd_chars: 1400     # JD truncation for screening
 draft_jd_chars: 6000      # JD truncation for drafting
 score_threshold: 7.0      # below this, no draft and no digest slot
-max_per_digest: 5         # hard cap on expensive draft calls per run
+max_per_digest: 15        # hard cap on expensive draft calls per run
 
 # --- paths ------------------------------------------------------------------
 companies_file: companies.yaml

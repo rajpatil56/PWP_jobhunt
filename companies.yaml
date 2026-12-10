@@ -32,6 +32,9 @@ companies:
   - {ats: lever,      slug: paytmpayments,  name: Paytm Payments Services}
   - {ats: lever,      slug: meesho,         name: Meesho}
   - {ats: lever,      slug: mindtickle,     name: Mindtickle}
+  - {ats: lever,      slug: hevodata,       name: Hevo Data}
+  - {ats: lever,      slug: metabase,       name: Metabase}
+  - {ats: lever,      slug: fampay,         name: FamPay}
   - {ats: greenhouse, slug: capco,          name: Capco}
   - {ats: greenhouse, slug: commvault,      name: Commvault}
   - {ats: greenhouse, slug: gitlab,         name: GitLab}
@@ -49,8 +52,26 @@ companies:
   - {ats: greenhouse, slug: dataiku,        name: Dataiku}
   - {ats: greenhouse, slug: enterpret,      name: Enterpret}
   - {ats: greenhouse, slug: sigmoid,        name: Sigmoid}
+  - {ats: greenhouse, slug: karya,          name: Karya}
+  - {ats: greenhouse, slug: hackerrank,     name: HackerRank}
+  - {ats: greenhouse, slug: instawork,      name: Instawork}
+  - {ats: greenhouse, slug: cloudsek,       name: CloudSEK}
+  - {ats: greenhouse, slug: greenlandinvestmentmanagement, name: Greenland Investment Management}
+  - {ats: greenhouse, slug: zenoti,         name: Zenoti}
+  - {ats: greenhouse, slug: 6sense,         name: 6sense}
+  - {ats: greenhouse, slug: inmobi,         name: InMobi}
+  - {ats: greenhouse, slug: speechify,      name: Speechify}
+  - {ats: greenhouse, slug: glance,         name: Glance}
+  - {ats: greenhouse, slug: observeai,      name: Observe.AI}
   - {ats: ashby,      slug: signoz,         name: SigNoz}
   - {ats: ashby,      slug: sarvam,         name: Sarvam AI}
   - {ats: ashby,      slug: certifyos,      name: CertifyOS}
   - {ats: ashby,      slug: composio,       name: Composio}
   - {ats: ashby,      slug: supabase,       name: Supabase}
+  - {ats: ashby,      slug: interview-kickstart, name: Interview Kickstart}
+  - {ats: ashby,      slug: hex,            name: Hex}
+  - {ats: ashby,      slug: level-ai,       name: Level AI}
+  - {ats: ashby,      slug: bureau,         name: Bureau}
+  - {ats: ashby,      slug: litmus,         name: Litmus}
+  - {ats: ashby,      slug: pramaana-labs,  name: Pramaana Labs}
+  - {ats: ashby,      slug: humanarchive,   name: Human Archive}

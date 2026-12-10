@@ -231,6 +231,8 @@ def test_allow_remote_is_what_lets_an_out_of_region_remote_role_through():
     "Applied AI Intern",
     "Generative AI Intern",
     "Agentic AI Intern",
+    "Research Engineering Intern, AI Evaluations",
+    "AI Researcher Intern",
     "Intern - Data Analyst",
 ])
 def test_configured_intern_titles_pass_config_filters(title):
